@@ -123,7 +123,24 @@ export async function generateHighResBlob(
   const offscreen = document.createElement('canvas');
   await renderOctosCanvas(offscreen, selectedTraits, size);
   return new Promise((resolve) => {
-    offscreen.toBlob((blob) => resolve(blob), 'image/png');
+    offscreen.toBlob((blob) => {
+      if (blob) {
+        resolve(blob);
+        return;
+      }
+      // Fallback for mobile WebViews where toBlob may return null
+      try {
+        const dataUrl = offscreen.toDataURL('image/png');
+        const byteString = atob(dataUrl.split(',')[1]);
+        const bytes = new Uint8Array(byteString.length);
+        for (let i = 0; i < byteString.length; i++) {
+          bytes[i] = byteString.charCodeAt(i);
+        }
+        resolve(new Blob([bytes], { type: 'image/png' }));
+      } catch {
+        resolve(null);
+      }
+    }, 'image/png');
   });
 }
 
