@@ -180,7 +180,7 @@ export const TRAIT_UNLOCK_RULES: TraitUnlockRule[] = [
   ...BODY_COLOR_UNLOCK_RULES,
 
   // ==========================================================================
-  // RULE 3: Octo with Head: Squid in wallet -> Unlocks Head: Baby Octos
+  // RULE 3.1: Octo with Head: Squid in wallet -> Unlocks Head: Baby Octos
   // ==========================================================================
   {
     id: 'rule_head_squid_unlocks_baby_octos',
@@ -199,6 +199,29 @@ export const TRAIT_UNLOCK_RULES: TraitUnlockRule[] = [
       traitName: 'Baby Octos',
       category: 'head',
       description: "Unlocks the 'Baby Octos' trait in the Head category"
+    }
+  },
+
+  // ==========================================================================
+  // RULE 3.2: Octo with Head: Bear Ears in wallet -> Unlocks Head: Honey
+  // ==========================================================================
+  {
+    id: 'rule_head_bear_ears_unlocks_honey',
+
+    // PART 1: WHAT TO HOLD IN WALLET
+    walletRequirement: {
+      traitCategory: 'Head',
+      acceptedValues: ['bear ears', 'bear'],
+      description: 'Hold at least 1 Octo with Bear Ears (Head: Bear Ears) from the GEN 0 collection (OCTOS-b92236) in your wallet'
+    },
+
+    // PART 2: WHAT IT UNLOCKS IN THE GENERATOR
+    generatorUnlock: {
+      traitId: 'head_honey',
+      traitIds: ['head_honey'],
+      traitName: 'Honey',
+      category: 'head',
+      description: "Unlocks the 'Honey' trait in the Head category"
     }
   },
 

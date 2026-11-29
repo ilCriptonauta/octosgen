@@ -1538,3 +1538,81 @@ h1, h2, h3, h4, .font-display {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   ROLE WELCOME BANNER (PUFFERFISH / TUNA / SHARK / WHALE)
+   ========================================================================== */
+
+.role-welcome-layout {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.role-avatar-frame {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 22px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2.5px solid #22D3EE;
+  background: #061224;
+  animation: roleAvatarFloat 4.2s ease-in-out infinite;
+}
+
+.role-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.role-avatar-frame:hover .role-avatar-img {
+  transform: scale(1.07);
+}
+
+.role-avatar-chip {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+@keyframes roleAvatarFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(1.2deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .role-welcome-layout {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .role-avatar-frame {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-avatar-frame {
+    animation: none;
+  }
+}

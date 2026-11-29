@@ -120,9 +120,10 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Real MultiversX sdk-dapp hooks
   const isLoggedIn = useGetIsLoggedIn();
-  const { address: sdkAddress } = useGetAccount();
+  const { address: sdkAddress, username: sdkUsername } = useGetAccount();
   const { providerType } = useGetLoginInfo();
 
+  const [fetchedHerotag, setFetchedHerotag] = useState<string | null>(null);
   const [isHolder, setIsHolder] = useState(false);
   const [holderCount, setHolderCount] = useState(0);
   const [listedCount, setListedCount] = useState(0);
@@ -156,21 +157,36 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const encodedAddr = encodeURIComponent(targetAddr);
       const encodedCollection = encodeURIComponent(collectionId);
 
-      // 1. Fetch total count of NFTs in this collection held by the wallet
+      // 1. Fetch total count of NFTs in this collection & account herotag in parallel
       const countUrl = `${MULTIVERSX_API_URL}/accounts/${encodedAddr}/nfts/count?collection=${encodedCollection}`;
+      const accountUrl = `${MULTIVERSX_API_URL}/accounts/${encodedAddr}`;
       let totalCount = 0;
 
-      try {
-        const countRes = await fetch(countUrl);
-        if (countRes.ok) {
-          const countText = await countRes.text();
+      const [countResult, accountResult] = await Promise.allSettled([
+        fetch(countUrl),
+        fetch(accountUrl)
+      ]);
+
+      if (countResult.status === 'fulfilled' && countResult.value.ok) {
+        try {
+          const countText = await countResult.value.text();
           const parsedCount = parseInt(countText, 10);
           if (!Number.isNaN(parsedCount) && parsedCount >= 0) {
             totalCount = parsedCount;
           }
+        } catch {
+          // ignore parse errors
         }
-      } catch {
-        // Fallback if count endpoint fails: fetch at least the first page
+      }
+
+      if (accountResult.status === 'fulfilled' && accountResult.value.ok) {
+        try {
+          const accData = await accountResult.value.json();
+          const rawTag = typeof accData?.username === 'string' ? accData.username.trim() : '';
+          setFetchedHerotag(rawTag ? rawTag.replace(/\.elrond$/i, '') : null);
+        } catch {
+          // ignore account metadata errors
+        }
       }
 
       // 2. Paginate across all batches of 100 wallet NFTs in parallel
@@ -349,6 +365,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       verifyHolderStatus(sdkAddress);
       setIsModalOpen(false);
     } else {
+      setFetchedHerotag(null);
       setIsHolder(false);
       setHolderCount(0);
       setListedCount(0);
@@ -429,6 +446,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       window.sessionStorage.clear();
       localStorage.removeItem('octos_wallet_session');
       localStorage.removeItem('sdk-dapp-store');
+      setFetchedHerotag(null);
       setIsHolder(false);
       setHolderCount(0);
       setListedCount(0);
@@ -442,11 +460,18 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     ? ((providerType as WalletType) || null)
     : null;
 
+  const normalizedSdkTag =
+    typeof sdkUsername === 'string' && sdkUsername.trim()
+      ? sdkUsername.trim().replace(/\.elrond$/i, '')
+      : null;
+  const resolvedHerotag = isLoggedIn ? (fetchedHerotag || normalizedSdkTag) : null;
+
   return (
     <WalletContext.Provider
       value={{
         isConnected: Boolean(isLoggedIn && sdkAddress),
         address: sdkAddress || null,
+        herotag: resolvedHerotag,
         isHolder,
         holderCount,
         listedCount,

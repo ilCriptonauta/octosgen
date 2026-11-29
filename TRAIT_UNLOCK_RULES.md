@@ -39,7 +39,8 @@ Available body colors in the generator depend strictly on the GEN 0 (`OCTOS-b922
 
 | # | PART 1: What to Hold in Wallet (`OCTOS-b92236`) | PART 2: What It Unlocks in Generator (`Head`) | Unlocked Technical ID |
 | :-: | :--- | :--- | :--- |
-| **3** | **Head: Squid Octo** (At least 1 NFT with `Head` containing `Squid`) | **Baby Octos** in *Head* | `head_baby_octos` |
+| **3.1** | **Head: Squid Octo** (At least 1 NFT with `Head` containing `Squid`) | **Baby Octos** in *Head* | `head_baby_octos` |
+| **3.2** | **Head: Bear Ears Octo** (At least 1 NFT with `Head: Bear Ears`) | **Honey** in *Head* | `head_honey` |
 
 ### Rule 4 — Special Accessories (`Accessory`)
 

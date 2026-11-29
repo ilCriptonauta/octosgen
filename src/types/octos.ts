@@ -78,6 +78,7 @@ export interface WalletNftItem {
 export interface WalletState {
   isConnected: boolean;
   address: string | null;
+  herotag: string | null;
   isHolder: boolean;
   holderCount: number;
   listedCount: number;

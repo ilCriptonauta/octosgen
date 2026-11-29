@@ -13,14 +13,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
-import { AmbientAudioPlayer } from './AmbientAudioPlayer';
-
-interface AudioControlsProps {
-  isPlaying: boolean;
-  isMuted: boolean;
-  onTogglePlay: () => void;
-  onToggleMute: () => void;
-}
+import { AmbientAudioPlayer, type AudioControlsProps } from './AmbientAudioPlayer';
 
 interface NavbarProps {
   onGoHome: () => void;
@@ -322,12 +315,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onGoHome, onOpenMyOctos, audioCo
         {/* Right Controls: Ambient Audio Player + Connect Wallet / Account Menu */}
         <div ref={menuWrapperRef} className="nav-menu-wrapper" style={{ gap: '10px' }}>
           {audioControls && (
-            <AmbientAudioPlayer
-              isPlaying={audioControls.isPlaying}
-              isMuted={audioControls.isMuted}
-              onTogglePlay={audioControls.onTogglePlay}
-              onToggleMute={audioControls.onToggleMute}
-            />
+            <AmbientAudioPlayer {...audioControls} />
           )}
 
           {!isConnected ? (

@@ -127,6 +127,14 @@ export const TRAITS_DATABASE: Record<TraitCategory, TraitItem[]> = {
       image: '/traits/background/Space.JPG',
       thumbnailColor: '#1E1B4B',
       rarity: 'Epic'
+    },
+    {
+      id: 'bg_dark_red',
+      name: 'Dark Red',
+      category: 'background',
+      image: '/traits/background/Dark Red.JPG',
+      thumbnailColor: '#991B1B',
+      rarity: 'Rare'
     }
   ],
 
@@ -193,8 +201,16 @@ export const TRAITS_DATABASE: Record<TraitCategory, TraitItem[]> = {
       id: 'back_seahorse',
       name: 'Seahorse',
       category: 'back',
-      image: '/traits/back/Seahorse.PNG',
+      image: '/traits/back/Seahorse.PNG?v=2',
       thumbnailColor: '#2DD4BF',
+      rarity: 'Epic'
+    },
+    {
+      id: 'back_sword',
+      name: 'Sword',
+      category: 'back',
+      image: '/traits/back/Sword.PNG',
+      thumbnailColor: '#94A3B8',
       rarity: 'Epic'
     }
   ],
@@ -447,6 +463,14 @@ export const TRAITS_DATABASE: Record<TraitCategory, TraitItem[]> = {
       rarity: 'Common'
     },
     {
+      id: 'acc_collar',
+      name: 'Collar',
+      category: 'accessories',
+      image: '/traits/accessories/Collar.PNG',
+      thumbnailColor: '#F43F5E',
+      rarity: 'Common'
+    },
+    {
       id: 'acc_earpod',
       name: 'Earpod',
       category: 'accessories',
@@ -485,6 +509,14 @@ export const TRAITS_DATABASE: Record<TraitCategory, TraitItem[]> = {
       image: '/traits/accessories/quack.PNG',
       thumbnailColor: '#FACC15',
       rarity: 'Rare'
+    },
+    {
+      id: 'acc_shark_tooth',
+      name: 'Shark Tooth',
+      category: 'accessories',
+      image: '/traits/accessories/Shark Tooth.PNG',
+      thumbnailColor: '#E2E8F0',
+      rarity: 'Rare'
     }
   ],
 
@@ -507,12 +539,36 @@ export const TRAITS_DATABASE: Record<TraitCategory, TraitItem[]> = {
       rarity: 'Epic'
     },
     {
+      id: 'glasses_diving_mask',
+      name: 'Diving Mask',
+      category: 'eyeglasses',
+      image: '/traits/eyeglasses/Diving Mask.PNG',
+      thumbnailColor: '#38BDF8',
+      rarity: 'Rare'
+    },
+    {
+      id: 'glasses_mustache_glass',
+      name: 'Mustache Glass',
+      category: 'eyeglasses',
+      image: '/traits/eyeglasses/Mustache Glass.PNG',
+      thumbnailColor: '#B45309',
+      rarity: 'Rare'
+    },
+    {
       id: 'glasses_pink_fashion',
       name: 'Pink Fashion',
       category: 'eyeglasses',
       image: '/traits/eyeglasses/Pink Fashion.PNG',
       thumbnailColor: '#F472B6',
       rarity: 'Rare'
+    },
+    {
+      id: 'glasses_robot_eye',
+      name: 'Robot Eye',
+      category: 'eyeglasses',
+      image: '/traits/eyeglasses/Robot Eye.PNG',
+      thumbnailColor: '#EF4444',
+      rarity: 'Epic'
     },
     {
       id: 'glasses_stars_glasses',
@@ -623,6 +679,14 @@ export const TRAITS_DATABASE: Record<TraitCategory, TraitItem[]> = {
       rarity: 'Epic'
     },
     {
+      id: 'head_honey',
+      name: 'Honey',
+      category: 'head',
+      image: '/traits/head/Honey.PNG',
+      thumbnailColor: '#F59E0B',
+      rarity: 'Rare'
+    },
+    {
       id: 'head_hypo',
       name: 'Hypo',
       category: 'head',
@@ -677,6 +741,14 @@ export const TRAITS_DATABASE: Record<TraitCategory, TraitItem[]> = {
       image: '/traits/head/Sauron.PNG',
       thumbnailColor: '#F97316',
       rarity: 'Legendary'
+    },
+    {
+      id: 'head_shark_hat',
+      name: 'Shark Hat',
+      category: 'head',
+      image: '/traits/head/Shark Hat.PNG',
+      thumbnailColor: '#64748B',
+      rarity: 'Epic'
     },
     {
       id: 'head_shell',
@@ -760,6 +832,22 @@ export const TRAITS_DATABASE: Record<TraitCategory, TraitItem[]> = {
       category: 'front',
       image: '/traits/front/Long Coat.PNG',
       thumbnailColor: '#475569',
+      rarity: 'Epic'
+    },
+    {
+      id: 'front_marine_star',
+      name: 'Marine Star',
+      category: 'front',
+      image: '/traits/front/Marine Star.PNG',
+      thumbnailColor: '#FB7185',
+      rarity: 'Rare'
+    },
+    {
+      id: 'front_red_coat',
+      name: 'Red Coat',
+      category: 'front',
+      image: '/traits/front/Red Coat.PNG',
+      thumbnailColor: '#EF4444',
       rarity: 'Epic'
     },
     {
