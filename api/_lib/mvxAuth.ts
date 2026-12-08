@@ -4,7 +4,7 @@ import { ADMIN_WALLET_ADDRESS, MVX_API_URL, OCTOS_COLLECTION } from './supabase.
 
 const nativeAuthServer = new NativeAuthServer({
   apiUrl: MVX_API_URL,
-  maxExpirySeconds: 86400 * 7,
+  maxExpirySeconds: 86400,
   acceptedOrigins: [
     'https://octosgen.vercel.app',
     'http://localhost:5173',

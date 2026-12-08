@@ -25,7 +25,7 @@ export const ReferralLandingPage: React.FC<ReferralLandingPageProps> = ({
   const { isConnected, address, herotag, setIsModalOpen, disconnectWallet } = useWallet();
   const { tokenLogin } = useGetLoginInfo();
 
-  const [status, setStatus] = useState<'idle' | 'registering' | 'linked' | 'local_preview' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'registering' | 'linked' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const attemptedKeyRef = useRef<string | null>(null);
 
@@ -67,8 +67,8 @@ export const ReferralLandingPage: React.FC<ReferralLandingPageProps> = ({
       .then(async (res) => {
         const contentType = res.headers.get('content-type') || '';
         if (!contentType.includes('application/json')) {
-          // Local Vite dev server does not run Vercel /api serverless functions
-          setStatus('local_preview');
+          setStatus('error');
+          setErrorMsg('Unable to reach referral server. Please refresh and try again.');
           return;
         }
         const json = await res.json().catch(() => ({}));
@@ -82,11 +82,12 @@ export const ReferralLandingPage: React.FC<ReferralLandingPageProps> = ({
         }
       })
       .catch(() => {
-        setStatus('local_preview');
+        setStatus('error');
+        setErrorMsg('Network error while linking referral. Please try again.');
       });
   }, [isConnected, address, tokenLogin?.nativeAuthToken, referrerCode]);
 
-  const canProceedToMint = isConnected && (status === 'linked' || status === 'local_preview');
+  const canProceedToMint = isConnected && status === 'linked';
 
   const handleSwitchWallet = async () => {
     await disconnectWallet();
@@ -235,9 +236,7 @@ export const ReferralLandingPage: React.FC<ReferralLandingPageProps> = ({
                       ? 'Linking wallet to referral...'
                       : status === 'linked'
                         ? `Referral Linked (${connectedIdentity})`
-                        : status === 'local_preview'
-                          ? `Connected as ${connectedIdentity}`
-                          : `Connected as ${connectedIdentity}`}
+                        : `Connected as ${connectedIdentity}`}
                 </span>
               </div>
 
@@ -268,12 +267,6 @@ export const ReferralLandingPage: React.FC<ReferralLandingPageProps> = ({
             {status === 'error' && errorMsg && (
               <div style={{ fontSize: '0.76rem', color: '#FDA4AF', marginTop: '6px' }}>
                 {errorMsg}
-              </div>
-            )}
-
-            {status === 'local_preview' && (
-              <div style={{ fontSize: '0.74rem', color: '#FDE68A', marginTop: '6px' }}>
-                Local Vite preview: referral registration runs on Vercel production (/api/referral/register).
               </div>
             )}
 
