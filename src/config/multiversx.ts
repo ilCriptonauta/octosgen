@@ -18,6 +18,9 @@ export const OCTOS_OG_EXPLORER_URL = 'https://explorer.multiversx.com/collection
 // OOX Marketplace link to buy an Octos OG NFT
 export const OOX_OCTOS_OG_URL = 'https://oox.art/collection/OCTOS-b92236';
 
+// OOX Marketplace Mint Tab URL (destination for Whale Referral links)
+export const OOX_OCTOS_MINT_URL = 'https://oox.art/marketplace/collections/OCTOS-b92236?tab=mint';
+
 // Optional OOX API Key for higher rate limits (override via VITE_OOX_API_KEY)
 export const OOX_API_KEY = import.meta.env.VITE_OOX_API_KEY || '';
 
@@ -30,7 +33,17 @@ export const MINT_PRICE_EGLD = 0.5;
 // Feature flag: set to true to re-enable the full Burn + On-Chain Mint modal
 export const IS_MINT_ENABLED = false;
 
-// Smart Contract / Treasury Receiver Address for Evolution Mint (override via VITE_MINT_CONTRACT_ADDRESS)
+// Smart Contract Address for Octos Evolution Mint (override via VITE_MINT_CONTRACT)
 export const MINT_CONTRACT_ADDRESS =
-  import.meta.env.VITE_MINT_CONTRACT_ADDRESS ||
-  'erd1qqqqqqqqqqqqqpgqoctosevolution0000000000000000000000s9k4r2m';
+  import.meta.env.VITE_MINT_CONTRACT ||
+  'erd1qqqqqqqqqqqqqpgqmgn03crleymaft9dk0fspa2u50nfyvqhaa5sp0u2j2';
+
+// USDC ESDT Token ID on MultiversX Mainnet (6 decimals: 3 USDC = 3000000, 1 USDC = 1000000)
+export const USDC_TOKEN_ID =
+  import.meta.env.VITE_USDC_TOKEN_ID || 'USDC-c76f1f';
+
+// Authorized Admin Wallet for Whale Referral Payouts
+export const ADMIN_WALLET_ADDRESS = (
+  import.meta.env.VITE_ADMIN_WALLET ||
+  'erd1knr6ha4xat3juryp47x3duj4lykjhlxqhdu67vtj4ey9apy6aa5sg0hlem'
+).toLowerCase();

@@ -1,10 +1,12 @@
-import React from 'react';
-import { X, Wallet, Award, ArrowRight } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Wallet, Award, ArrowRight, Gift, Copy, Check, Share2, ShieldCheck } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
+import { ADMIN_WALLET_ADDRESS } from '../config/multiversx';
 
 interface RoleWelcomeBannerProps {
   onClose: () => void;
   onOpenMyOctos: () => void;
+  onOpenAdminPanel?: () => void;
 }
 
 interface OceanRoleTier {
@@ -68,16 +70,76 @@ function getOceanRoleForCount(count: number): OceanRoleTier {
   return OCEAN_ROLES[0]; // Pufferfish (< 10)
 }
 
-export const RoleWelcomeBanner: React.FC<RoleWelcomeBannerProps> = ({ onClose, onOpenMyOctos }) => {
+export const RoleWelcomeBanner: React.FC<RoleWelcomeBannerProps> = ({
+  onClose,
+  onOpenMyOctos,
+  onOpenAdminPanel
+}) => {
   const { isConnected, address, herotag, holderCount, isVerifying, setIsModalOpen } = useWallet();
+  const [copiedRef, setCopiedRef] = useState(false);
+  const [refStats, setRefStats] = useState<{
+    referredUsers: number;
+    confirmedMints: number;
+    totalUsdc: number;
+  } | null>(null);
 
   const activeRole = getOceanRoleForCount(holderCount);
+  const isWhale = isConnected && holderCount > 100;
+  const isAdmin = isConnected && (address || '').toLowerCase() === ADMIN_WALLET_ADDRESS;
+
+  useEffect(() => {
+    if (!isWhale || !address) {
+      setRefStats(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(`/api/referral/stats?address=${encodeURIComponent(address)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!cancelled && json && typeof json.referredUsers === 'number') {
+          setRefStats({
+            referredUsers: json.referredUsers,
+            confirmedMints: json.confirmedMints || 0,
+            totalUsdc: json.totalUsdc || 0
+          });
+        }
+      })
+      .catch(() => {
+        // Ignore in local vite dev without serverless API
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isWhale, address]);
 
   const shortAddress = address
     ? `${address.slice(0, 8)}...${address.slice(-6)}`
     : '';
 
   const welcomeIdentity = herotag ? `@${herotag}` : shortAddress;
+
+  const referralCode = herotag || address || '';
+  const referralBaseUrl =
+    typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+      ? window.location.origin
+      : 'https://octosgen.vercel.app';
+  const referralUrl = referralCode ? `${referralBaseUrl}/?ref=${encodeURIComponent(referralCode)}` : '';
+
+  const handleCopyReferral = () => {
+    if (!referralUrl) return;
+    navigator.clipboard?.writeText(referralUrl);
+    setCopiedRef(true);
+    setTimeout(() => setCopiedRef(false), 2000);
+  };
+
+  const handleShareReferralOnX = () => {
+    if (!referralUrl) return;
+    const text = encodeURIComponent(
+      `🐙 Create & mint your custom Octo in Octos Evolution on @MultiversX!\n\nUse my Whale referral link to join the abyss:`
+    );
+    const url = encodeURIComponent(referralUrl);
+    window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank', 'noopener,noreferrer');
+  };
 
   return (
     <div
@@ -234,8 +296,156 @@ export const RoleWelcomeBanner: React.FC<RoleWelcomeBannerProps> = ({ onClose, o
                 <span>View My OCTOS</span>
                 <ArrowRight size={14} />
               </button>
+
+              {isAdmin && onOpenAdminPanel && (
+                <button
+                  type="button"
+                  onClick={onOpenAdminPanel}
+                  className="btn-cartoon btn-neutral"
+                  style={{
+                    padding: '6px 13px',
+                    fontSize: '0.78rem',
+                    borderRadius: '9999px',
+                    gap: '6px',
+                    borderColor: 'rgba(45, 212, 191, 0.55)',
+                    color: '#5EEAD4'
+                  }}
+                >
+                  <ShieldCheck size={14} />
+                  <span>Admin Payouts</span>
+                </button>
+              )}
             </div>
           </div>
+
+          {/* Whale-Only Referral Panel (fills right side of banner when holderCount > 100) */}
+          {isWhale && (
+            <div className="whale-referral-card">
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+                marginBottom: '6px'
+              }}>
+                <span style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  color: '#5EEAD4'
+                }}>
+                  <Gift size={15} color="#2DD4BF" />
+                  <span>Whale Referral</span>
+                </span>
+                <span style={{
+                  padding: '2px 9px',
+                  borderRadius: '9999px',
+                  background: 'rgba(16, 185, 129, 0.2)',
+                  border: '1px solid rgba(45, 212, 191, 0.55)',
+                  color: '#A7F3D0',
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '0.7rem',
+                  fontWeight: 700
+                }}>
+                  1 USDC / Mint
+                </span>
+              </div>
+
+              <p style={{
+                fontSize: '0.76rem',
+                color: 'var(--text-muted)',
+                margin: '0 0 10px 0',
+                lineHeight: 1.4
+              }}>
+                Share your link and earn <strong style={{ color: '#6EE7B7' }}>1 USDC</strong> for every confirmed Octos Evolution mint (3 USDC).
+              </p>
+
+              {/* Referral Link Box + Copy / Share */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div
+                  title={referralUrl}
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    padding: '7px 10px',
+                    borderRadius: '10px',
+                    background: 'rgba(3, 10, 22, 0.85)',
+                    border: '1px solid rgba(45, 212, 191, 0.28)',
+                    fontFamily: 'monospace',
+                    fontSize: '0.72rem',
+                    color: '#CCFBF1',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis'
+                  }}
+                >
+                  {referralUrl}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCopyReferral}
+                  className="btn-cartoon btn-neutral"
+                  title="Copy referral link"
+                  style={{
+                    padding: '7px 11px',
+                    borderRadius: '10px',
+                    fontSize: '0.74rem',
+                    gap: '5px',
+                    borderColor: copiedRef ? '#2DD4BF' : 'rgba(45, 212, 191, 0.4)',
+                    color: copiedRef ? '#5EEAD4' : '#E2E8F0',
+                    flexShrink: 0
+                  }}
+                >
+                  {copiedRef ? <Check size={14} color="#2DD4BF" /> : <Copy size={14} />}
+                  <span>{copiedRef ? 'Copied' : 'Copy'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleShareReferralOnX}
+                  className="btn-cartoon btn-neutral"
+                  title="Share referral link on X"
+                  aria-label="Share referral link on X"
+                  style={{
+                    padding: '7px 9px',
+                    borderRadius: '10px',
+                    borderColor: 'rgba(56, 189, 248, 0.35)',
+                    color: '#67E8F9',
+                    flexShrink: 0
+                  }}
+                >
+                  <Share2 size={14} />
+                </button>
+              </div>
+
+              {/* Live Referral Stats Strip */}
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+                marginTop: '9px',
+                paddingTop: '8px',
+                borderTop: '1px solid rgba(45, 212, 191, 0.16)',
+                fontSize: '0.72rem',
+                color: 'var(--text-muted)'
+              }}>
+                <span>
+                  Invited: <strong style={{ color: '#E2E8F0' }}>{refStats?.referredUsers ?? 0}</strong>
+                </span>
+                <span>
+                  Mints: <strong style={{ color: '#67E8F9' }}>{refStats?.confirmedMints ?? 0}</strong>
+                </span>
+                <span>
+                  Earned: <strong style={{ color: '#5EEAD4' }}>{(refStats?.totalUsdc ?? 0).toFixed(2)} USDC</strong>
+                </span>
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         /* Guest / Not Connected State */

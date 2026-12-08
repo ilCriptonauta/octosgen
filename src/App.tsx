@@ -11,6 +11,9 @@ import { WalletModal } from './components/WalletModal';
 import { MyOctosPage } from './components/MyOctosPage';
 import { OctosRunBanner } from './components/OctosRunBanner';
 import { RoleWelcomeBanner } from './components/RoleWelcomeBanner';
+import { AdminReferralModal } from './components/AdminReferralModal';
+import { ReferralLandingPage } from './components/ReferralLandingPage';
+import { useGetLoginInfo } from '@multiversx/sdk-dapp/out/react/loginInfo/useGetLoginInfo';
 import { WalletProvider, useWallet } from './context/WalletContext';
 import {
   DEFAULT_SELECTED_TRAITS,
@@ -21,6 +24,14 @@ import { IS_MINT_ENABLED } from './config/multiversx';
 import type { SelectedTraits, TraitCategory, TraitItem } from './types/octos';
 
 const OctosAppContent: React.FC = () => {
+  const [incomingRef, setIncomingRef] = useState<string | null>(() => {
+    try {
+      const ref = new URLSearchParams(window.location.search).get('ref')?.trim();
+      return ref || null;
+    } catch {
+      return null;
+    }
+  });
   const [currentView, setCurrentView] = useState<'splash' | 'generator' | 'my-octos'>('splash');
   const [activeTab, setActiveTab] = useState<TraitCategory>('background');
   const [selectedTraits, setSelectedTraits] = useState<SelectedTraits>(DEFAULT_SELECTED_TRAITS);
@@ -28,6 +39,7 @@ const OctosAppContent: React.FC = () => {
   // Modals state
   const [isDownloadOpen, setIsDownloadOpen] = useState(false);
   const [isMintOpen, setIsMintOpen] = useState(false);
+  const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
   const [showWelcomeBanner, setShowWelcomeBanner] = useState(true);
 
   // Ambient soundtrack playlist ("Noon at the Coral Gate" -> "Weight of the Deep")
@@ -168,6 +180,45 @@ const OctosAppContent: React.FC = () => {
   };
 
   const { isConnected, walletAttributes, setIsModalOpen } = useWallet();
+  const { tokenLogin } = useGetLoginInfo();
+
+  // Capture incoming ?ref=... parameter from Whale referral links
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get('ref')?.trim();
+      if (ref) {
+        localStorage.setItem('octos_whale_referrer', ref);
+      }
+    } catch {
+      // ignore storage/URL errors
+    }
+  }, []);
+
+  // Automatically register stored Whale referrer on-chain/Supabase once the user connects
+  useEffect(() => {
+    const nativeAuthToken = tokenLogin?.nativeAuthToken;
+    if (!isConnected || !nativeAuthToken) return;
+    const storedRef = localStorage.getItem('octos_whale_referrer')?.trim();
+    if (!storedRef) return;
+
+    fetch('/api/referral/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${nativeAuthToken}`
+      },
+      body: JSON.stringify({ referrerCode: storedRef })
+    })
+      .then((res) => {
+        if (res.ok || res.status === 400 || res.status === 403 || res.status === 404) {
+          localStorage.removeItem('octos_whale_referrer');
+        }
+      })
+      .catch(() => {
+        // Retry on next session if offline/local dev
+      });
+  }, [isConnected, tokenLogin?.nativeAuthToken]);
 
   // Automatically revert or switch any selected trait that becomes locked after wallet disconnect or account change
   useEffect(() => {
@@ -252,12 +303,39 @@ const OctosAppContent: React.FC = () => {
 
   // Render active view while keeping <audio> persistently mounted across view changes
   const renderCurrentView = () => {
+    // Dedicated Referral Landing Gate (?ref=...) -> Connects wallet, registers referral, redirects to OOX Mint
+    if (incomingRef) {
+      return (
+        <>
+          <ReferralLandingPage
+            referrerCode={incomingRef}
+            onContinueToApp={() => {
+              setIncomingRef(null);
+              try {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('ref');
+                window.history.replaceState({}, '', url.toString());
+              } catch {
+                // ignore history errors
+              }
+            }}
+          />
+          <WalletModal />
+        </>
+      );
+    }
+
     // Splash Screen view
     if (currentView === 'splash') {
       return (
         <>
           <SplashPage onStart={handleEnterGenerator} />
-          <WalletModal />
+          <AdminReferralModal
+        isOpen={isAdminPanelOpen}
+        onClose={() => setIsAdminPanelOpen(false)}
+      />
+
+      <WalletModal />
         </>
       );
     }
@@ -269,6 +347,7 @@ const OctosAppContent: React.FC = () => {
           <Navbar
             onGoHome={handleGoHome}
             onOpenMyOctos={() => setCurrentView('my-octos')}
+            onOpenAdminPanel={() => setIsAdminPanelOpen(true)}
             audioControls={audioControls}
           />
           <main style={{
@@ -280,7 +359,12 @@ const OctosAppContent: React.FC = () => {
           }}>
             <MyOctosPage onBackToGenerator={() => setCurrentView('generator')} />
           </main>
-          <WalletModal />
+          <AdminReferralModal
+        isOpen={isAdminPanelOpen}
+        onClose={() => setIsAdminPanelOpen(false)}
+      />
+
+      <WalletModal />
         </div>
       );
     }
@@ -292,6 +376,7 @@ const OctosAppContent: React.FC = () => {
         <Navbar
           onGoHome={handleGoHome}
           onOpenMyOctos={() => setCurrentView('my-octos')}
+          onOpenAdminPanel={() => setIsAdminPanelOpen(true)}
           audioControls={audioControls}
         />
 
@@ -308,6 +393,7 @@ const OctosAppContent: React.FC = () => {
           <RoleWelcomeBanner
             onClose={() => setShowWelcomeBanner(false)}
             onOpenMyOctos={() => setCurrentView('my-octos')}
+            onOpenAdminPanel={() => setIsAdminPanelOpen(true)}
           />
         )}
 
@@ -384,6 +470,11 @@ const OctosAppContent: React.FC = () => {
         isOpen={isMintOpen}
         onClose={() => setIsMintOpen(false)}
         selectedTraits={selectedTraits}
+      />
+
+      <AdminReferralModal
+        isOpen={isAdminPanelOpen}
+        onClose={() => setIsAdminPanelOpen(false)}
       />
 
       <WalletModal />

@@ -10,18 +10,26 @@ import {
   X,
   Copy,
   Check,
-  ExternalLink
+  ExternalLink,
+  ShieldCheck
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
+import { ADMIN_WALLET_ADDRESS } from '../config/multiversx';
 import { AmbientAudioPlayer, type AudioControlsProps } from './AmbientAudioPlayer';
 
 interface NavbarProps {
   onGoHome: () => void;
   onOpenMyOctos?: () => void;
+  onOpenAdminPanel?: () => void;
   audioControls?: AudioControlsProps;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onGoHome, onOpenMyOctos, audioControls }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  onGoHome,
+  onOpenMyOctos,
+  onOpenAdminPanel,
+  audioControls
+}) => {
   const {
     isConnected,
     address,
@@ -136,6 +144,40 @@ export const Navbar: React.FC<NavbarProps> = ({ onGoHome, onOpenMyOctos, audioCo
               </span>
             )}
           </button>
+
+          {/* Protected Admin Panel shortcut (visible ONLY to authorized admin wallet) */}
+          {onOpenAdminPanel && (address || '').toLowerCase() === ADMIN_WALLET_ADDRESS && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsMenuOpen(false);
+                onOpenAdminPanel();
+              }}
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+                padding: '10px 14px',
+                borderRadius: '14px',
+                background: 'rgba(17, 94, 89, 0.35)',
+                border: '1.5px solid rgba(45, 212, 191, 0.5)',
+                color: '#99F6E4',
+                fontFamily: 'var(--font-display)',
+                fontSize: '0.84rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                textAlign: 'left'
+              }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                <ShieldCheck size={16} color="#2DD4BF" />
+                <span>Admin Panel (Referrals)</span>
+              </span>
+              <span style={{ fontSize: '0.74rem', color: '#5EEAD4' }}>Open →</span>
+            </button>
+          )}
 
           {/* Connected Wallet Address Box */}
           <div style={{
