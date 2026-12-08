@@ -6,8 +6,8 @@ import {
   MVX_API_URL,
   REWARD_USDC_RAW,
   USDC_TOKEN_ID
-} from '../_lib/supabase';
-import { requireAdminAuth } from '../_lib/mvxAuth';
+} from '../_lib/supabase.js';
+import { requireAdminAuth } from '../_lib/mvxAuth.js';
 
 interface MvxTx {
   txHash: string;

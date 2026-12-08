@@ -1,6 +1,6 @@
 import { NativeAuthServer } from '@multiversx/sdk-native-auth-server';
 import type { VercelRequest } from '@vercel/node';
-import { ADMIN_WALLET_ADDRESS, MVX_API_URL, OCTOS_COLLECTION } from './supabase';
+import { ADMIN_WALLET_ADDRESS, MVX_API_URL, OCTOS_COLLECTION } from './supabase.js';
 
 const nativeAuthServer = new NativeAuthServer({
   apiUrl: MVX_API_URL,

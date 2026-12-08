@@ -1,10 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getSupabaseAdmin, WHALE_MIN_OCTOS } from '../_lib/supabase';
+import { getSupabaseAdmin, WHALE_MIN_OCTOS } from '../_lib/supabase.js';
 import {
   fetchOctosCount,
   resolveReferrerCode,
   verifyNativeAuthFromRequest
-} from '../_lib/mvxAuth';
+} from '../_lib/mvxAuth.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
