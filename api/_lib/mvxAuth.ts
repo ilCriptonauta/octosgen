@@ -84,19 +84,26 @@ export async function resolveReferrerCode(
     return { address: addr, herotag: null };
   }
 
-  const normalizedTag = cleaned.endsWith('.elrond') ? cleaned : `${cleaned}.elrond`;
-  const res = await fetch(
-    `${MVX_API_URL}/usernames/${encodeURIComponent(normalizedTag.toLowerCase())}`
-  );
-  if (!res.ok) return null;
+  const bareTag = cleaned.replace(/\.elrond$/i, '').toLowerCase();
+  const candidates = [bareTag, `${bareTag}.elrond`];
 
-  const account = await res.json();
-  if (!account?.address) return null;
+  for (const tag of candidates) {
+    const res = await fetch(
+      `${MVX_API_URL}/usernames/${encodeURIComponent(tag)}`,
+      { redirect: 'follow' }
+    );
+    if (!res.ok) continue;
 
-  return {
-    address: String(account.address).toLowerCase(),
-    herotag: normalizedTag.replace(/\.elrond$/i, '')
-  };
+    const account = await res.json().catch(() => null);
+    if (account?.address) {
+      return {
+        address: String(account.address).toLowerCase(),
+        herotag: bareTag
+      };
+    }
+  }
+
+  return null;
 }
 
 /**
